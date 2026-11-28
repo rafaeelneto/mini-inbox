@@ -1,10 +1,14 @@
 @model InboxViewModel
+@using System.Text.Json
+@using MiniInbox.Web.Infrastructure
 @{
     ViewData["Title"] = $"Inbox – {Model.ContactName}";
-}
-
-@section Scripts {
-    <script src="~/js/inbox.js"></script>
+    var initialState = JsonSerializer.Serialize(new
+    {
+        Model.ContactName,
+        Model.ContactPhone,
+        Model.Messages
+    }, AppJson.Options);
 }
 
 <section aria-labelledby="conversation-heading">
@@ -13,24 +17,32 @@
     </h1>
     <p>@Model.Messages.Count messages, @Model.InboundCount received</p>
 
-    @if (Model.Messages.Count == 0)
-    {
-        <p>No messages yet.</p>
-    }
-    else
-    {
-        <ol class="list-unstyled">
-            @foreach (var m in Model.Messages)
-            {
-                <li class="mb-3">
-                    <span class="visually-hidden">
-                        @(m.Direction == MessageDirection.Inbound ? "Received from" : "Sent by")
-                    </span>
-                    <strong>@m.From</strong>
-                    <time datetime="@m.SentAt.ToString("O")">@m.SentAt.ToString("HH:mm")</time>
-                    <p>@m.Body</p>
-                </li>
-            }
-        </ol>
-    }
+    <div id="inbox-island">
+        @if (Model.Messages.Count == 0)
+        {
+            <p>No messages yet.</p>
+        }
+        else
+        {
+            <ol class="list-unstyled">
+                @foreach (var m in Model.Messages)
+                {
+                    <li class="mb-3">
+                        <span class="visually-hidden">
+                            @(m.Direction == MessageDirection.Inbound ? "Received from" : "Sent by")
+                        </span>
+                        <strong>@m.From</strong>
+                        <time datetime="@m.SentAt.ToString("O")">@m.SentAt.ToString("HH:mm")</time>
+                        <p>@m.Body</p>
+                    </li>
+                }
+            </ol>
+        }
+    </div>
 </section>
+
+<script type="application/json" id="inbox-initial-state">@Html.Raw(initialState)</script>
+
+@section Scripts {
+    <script type="module" vite-src="~/src/inbox.ts"></script>
+}
