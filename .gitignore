@@ -480,3 +480,14 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Vite build output (generated into wwwroot)
+src/MiniInbox.Web/wwwroot/build/
+src/MiniInbox.Web/wwwroot/.vite/
+src/MiniInbox.Web/wwwroot/vite-manifest.json
+
+# dotnet publish output
+/publish/
+
+# Node
+node_modules/

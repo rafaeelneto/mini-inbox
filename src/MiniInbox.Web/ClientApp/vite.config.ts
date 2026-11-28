@@ -10,7 +10,7 @@ export default defineConfig({
   appType: 'custom',         // no SPA index.html / history fallback
   publicDir: false,
   build: {
-    manifest: true,          // writes .vite/manifest.json: entry → hashed file
+    manifest: 'vite-manifest.json',          // writes .vite/manifest.json: entry → hashed file
     outDir: '../wwwroot',    // ASP.NET serves wwwroot like Laravel's public/
     emptyOutDir: false,      // don't wipe the template's css/lib
     assetsDir: 'build',
