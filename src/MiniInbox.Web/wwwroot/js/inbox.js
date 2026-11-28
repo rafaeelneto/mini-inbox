@@ -1,0 +1,1 @@
+console.log("inbox.js loaded");
