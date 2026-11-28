@@ -1,7 +1,9 @@
+using Vite.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddViteServices();   
 
 var app = builder.Build();
 
@@ -14,6 +16,13 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseWebSockets();
+    app.UseViteDevelopmentServer(true);
+}
+
 app.UseRouting();
 
 app.UseAuthorization();
