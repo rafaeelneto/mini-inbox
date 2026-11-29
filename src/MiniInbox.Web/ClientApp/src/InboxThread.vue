@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { InboxInitialState, MessageDto } from './types'
+import { MessagesService } from './services/messages';
+
+const { postSend } = MessagesService();
 
 const props = defineProps<{ initial: InboxInitialState }>()
 
@@ -9,18 +12,23 @@ const draft = ref('')
 const charCount = computed(() => draft.value.length)
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 
-function send() {
+const sending = ref(false)
+const error = ref<string | null>(null)
+
+// Step 3: POST through the legacy axios client; Step 4 makes it optimistic + real-time
+async function send() {
   const body = draft.value.trim()
-  if (!body) return
-  // Local only for now; Step 3 POSTs to the API, Step 4 makes it optimistic + real-time
-  messages.value.push({
-    id: crypto.randomUUID(),
-    from: 'Admissions',
-    body,
-    direction: 'Outbound',
-    sentAt: new Date().toISOString(),
-  })
-  draft.value = ''
+  if (!body || sending.value) return
+  sending.value = true
+  error.value = null
+  try {
+    messages.value.push(await postSend({ body }))
+    draft.value = ''
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 
@@ -39,6 +47,9 @@ function send() {
     <textarea id="composer" v-model="draft" class="form-control" rows="3"
               aria-describedby="composer-count" />
     <p id="composer-count" class="form-text">{{ charCount }} characters</p>
-    <button type="submit" class="btn btn-primary">Send</button>
+    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
+    <button type="submit" class="btn btn-primary" :disabled="sending">
+      {{ sending ? 'Sending…' : 'Send' }}
+    </button>
   </form>
 </template>
