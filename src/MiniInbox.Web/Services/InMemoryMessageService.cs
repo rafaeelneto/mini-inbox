@@ -34,10 +34,25 @@ public sealed class InMemoryMessageService : IMessageService
             return Task.FromResult(_messages.FirstOrDefault(m => m.Id == id));
     }
 
-    public Task<MessageDto> SendAsync(string body, CancellationToken ct = default)
+
+    public Task<(MessageDto Message, bool Created)> SendAsync(Guid clientMessageId, string body, CancellationToken ct = default)
     {
-        var message = new MessageDto(Guid.NewGuid(), "Admissions", body.Trim(),
-            MessageDirection.Outbound, _time.GetUtcNow());
+        lock (_gate)
+        {
+            if (_messages.FirstOrDefault(m => m.ClientMessageId == clientMessageId) is { } existing)
+                return Task.FromResult((existing, false));
+
+            var message = new MessageDto(Guid.NewGuid(), "Admissions", body.Trim(),
+                MessageDirection.Outbound, _time.GetUtcNow(), clientMessageId);
+            _messages.Add(message);
+            return Task.FromResult((message, true));
+        }
+    }
+
+    public Task<MessageDto> ReceiveAsync(string from, string body, CancellationToken ct = default)
+    {
+        var message = new MessageDto(Guid.NewGuid(), from, body.Trim(),
+            MessageDirection.Inbound, _time.GetUtcNow());
         lock (_gate) _messages.Add(message);
         return Task.FromResult(message);
     }

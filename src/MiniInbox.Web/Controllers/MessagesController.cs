@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using MiniInbox.Web.Hubs;
 using MiniInbox.Web.Models;
 using MiniInbox.Web.Services;
 
@@ -6,7 +8,7 @@ namespace MiniInbox.Web.Controllers;
 
 [ApiController]
 [Route("api/messages")]
-public sealed class MessagesController(IMessageService messages) : ControllerBase
+public sealed class MessagesController(IMessageService messages, IHubContext<InboxHub, IInboxClient> hub) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<MessageDto>>(StatusCodes.Status200OK)]
@@ -21,10 +23,23 @@ public sealed class MessagesController(IMessageService messages) : ControllerBas
 
     [HttpPost]
     [ProducesResponseType<MessageDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<MessageDto>(StatusCodes.Status200OK)]   // replayed request
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<MessageDto>> Send(SendMessageRequest request, CancellationToken ct)
     {
-        var created = await messages.SendAsync(request.Body, ct);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var (message, created) = await messages.SendAsync(request.ClientMessageId!.Value, request.Body, ct);
+        if (!created) return Ok(message);
+
+        await hub.Clients.All.MessageReceived(message);
+        return CreatedAtAction(nameof(GetById), new { id = message.Id }, message);
+    }
+
+    [HttpPost("inbound")]
+    [ProducesResponseType<MessageDto>(StatusCodes.Status201Created)]
+    public async Task<ActionResult<MessageDto>> SimulateInbound(SimulateInboundRequest request, CancellationToken ct)
+    {
+        var message = await messages.ReceiveAsync("Ana Souza", request.Body, ct);
+        await hub.Clients.All.MessageReceived(message);
+        return CreatedAtAction(nameof(GetById), new { id = message.Id }, message);
     }
 }

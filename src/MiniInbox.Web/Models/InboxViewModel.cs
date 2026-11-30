@@ -2,13 +2,13 @@ namespace MiniInbox.Web.Models;
 
 public enum MessageDirection { Inbound, Outbound }
 
-// A record: immutable data type with value equality. Ideal for DTOs.
 public record MessageDto(
     Guid Id,
     string From,
     string Body,
     MessageDirection Direction,
-    DateTimeOffset SentAt);
+    DateTimeOffset SentAt,
+    Guid? ClientMessageId = null);
 
 // A class with init-only properties: the data the view needs, nothing more.
 public class InboxViewModel

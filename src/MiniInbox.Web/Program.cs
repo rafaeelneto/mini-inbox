@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
-using Vite.AspNetCore;
+using MiniInbox.Web.Hubs;
 using MiniInbox.Web.Services;
+using Vite.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews()
@@ -12,9 +14,12 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();
 
-builder.Services.AddOpenApi();  
+builder.Services.AddOpenApi();
 
-builder.Services.AddViteServices();   
+builder.Services.AddSignalR()
+    .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddViteServices();
 
 var app = builder.Build();
 
@@ -41,6 +46,8 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapHub<InboxHub>("/hubs/inbox");
 
 app.MapControllerRoute(
     name: "default",
