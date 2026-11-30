@@ -30,6 +30,13 @@
                             <a class="nav-link text-dark" asp-controller="Inbox" asp-action="Index">Inbox</a>
                         </li>
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-text me-2">@User.Identity.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-link nav-link d-inline">Sign out</button>
+                        </form>
+                    }
                 </div>
             </div>
         </nav>

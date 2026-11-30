@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using MiniInbox.Web.Hubs;
+using MiniInbox.Web.Infrastructure;
 using MiniInbox.Web.Services;
 using Vite.AspNetCore;
 
@@ -10,6 +12,25 @@ builder.Services.AddControllersWithViews()
 // The OpenAPI generator reads these "HTTP" JSON options, MVC reads the ones above; keep both in sync
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.Configure<DemoUserOptions>(builder.Configuration.GetSection(DemoUserOptions.Section));
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.LoginPath = "/Account/Login";
+        o.LogoutPath = "/Account/Logout";
+        o.Cookie.Name = "MiniInbox.Auth";
+        o.Cookie.HttpOnly = true;                       // JavaScript can't read it, so XSS can't steal it
+        o.Cookie.SameSite = SameSiteMode.Lax;           // not sent on cross-site POSTs or sub-requests
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest          // our http profile and Playwright
+            : CookieSecurePolicy.Always;                // HTTPS only in production
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
+        o.SlidingExpiration = true;
+    });
+
+builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();
@@ -42,7 +63,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

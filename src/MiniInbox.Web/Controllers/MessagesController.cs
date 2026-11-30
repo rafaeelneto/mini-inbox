@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using MiniInbox.Web.Hubs;
@@ -8,6 +9,8 @@ namespace MiniInbox.Web.Controllers;
 
 [ApiController]
 [Route("api/messages")]
+[Authorize]
+[AutoValidateAntiforgeryToken]
 public sealed class MessagesController(IMessageService messages, IHubContext<InboxHub, IInboxClient> hub) : ControllerBase
 {
     [HttpGet]
@@ -36,6 +39,7 @@ public sealed class MessagesController(IMessageService messages, IHubContext<Inb
 
     [HttpPost("inbound")]
     [ProducesResponseType<MessageDto>(StatusCodes.Status201Created)]
+    [AllowAnonymous, IgnoreAntiforgeryToken]
     public async Task<ActionResult<MessageDto>> SimulateInbound(SimulateInboundRequest request, CancellationToken ct)
     {
         var message = await messages.ReceiveAsync("Ana Souza", request.Body, ct);
