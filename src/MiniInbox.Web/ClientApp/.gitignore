@@ -26,3 +26,7 @@ dist-ssr
 build/
 
 .vite/
+
+
+test-results/
+playwright-report/

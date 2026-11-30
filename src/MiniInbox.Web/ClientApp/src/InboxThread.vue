@@ -20,7 +20,7 @@ async function submit() {
 </script>
 
 <template>
-  <p role="status" class="small text-warning mb-2">
+  <p role="status" class="small text-warning mb-2" :data-hub-status="status">
     <template v-if="status === 'reconnecting'">Connection lost. Reconnecting…</template>
     <template v-else-if="status === 'disconnected'">Offline. New messages will appear when you're back online.</template>
   </p>
