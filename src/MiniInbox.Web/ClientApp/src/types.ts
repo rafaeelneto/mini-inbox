@@ -1,11 +1,12 @@
-export type MessageDirection = 'Inbound' | 'Outbound'
+import type { MessageDto } from "./services/messages"
 
-export interface MessageDto {
-  id: string
-  from: string
-  body: string
-  direction: MessageDirection
-  sentAt: string          // ISO 8601: DateTimeOffset serializes with its offset
+export type { MessageDto }
+export type MessageDirection = MessageDto['direction']
+
+export interface InboxInitialState {
+  contactName: string
+  contactPhone: string
+  messages: MessageDto[]
 }
 
 export interface InboxInitialState {
