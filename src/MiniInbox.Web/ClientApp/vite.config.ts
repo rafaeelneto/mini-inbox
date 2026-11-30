@@ -1,3 +1,5 @@
+/// <reference types="vitest/config" />
+
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
@@ -7,14 +9,17 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [vue()],
-  appType: 'custom',         // no SPA index.html / history fallback
+  appType: 'custom', // no SPA index.html / history fallback
   publicDir: false,
   build: {
-    manifest: 'vite-manifest.json',          // writes .vite/manifest.json: entry → hashed file
-    outDir: '../wwwroot',    // ASP.NET serves wwwroot like Laravel's public/
-    emptyOutDir: false,      // don't wipe the template's css/lib
+    manifest: 'vite-manifest.json',
+    outDir: '../wwwroot',
+    emptyOutDir: false,
     assetsDir: 'build',
-    rollupOptions: { input: 'src/inbox.ts' },  // Vite 8 may suggest rolldownOptions; same thing
+    rolldownOptions: { input: 'src/inbox.ts' },
   },
   server: { port: 5173, strictPort: true },
+  test: {
+    include: ['src/**/*.test.ts'],
+  },
 })

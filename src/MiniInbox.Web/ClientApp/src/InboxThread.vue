@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { InboxInitialState } from './types'
 import { useInbox } from './composables/useInbox'
+import { countSegments } from './utils/sms';
 
 const props = defineProps<{ initial: InboxInitialState }>()
 const { messages, status, announcement, error, send, retry } = useInbox(props.initial.messages)
 
-const draft = ref('')
+const draft = ref('');
+const sms = computed(() => countSegments(draft.value))
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 
 async function submit() {
@@ -43,8 +45,15 @@ async function submit() {
   <form @submit.prevent="submit">
     <label for="composer" class="form-label">Message</label>
     <textarea id="composer" v-model="draft" class="form-control" rows="3"
-              aria-describedby="composer-count" />
-    <p id="composer-count" class="form-text">{{ draft.length }} characters</p>
+          :aria-describedby="sms.nonGsmChars.length ? 'composer-count composer-encoding' : 'composer-count'" />
+    <p id="composer-count" class="form-text">
+      {{ sms.segments }} {{ sms.segments === 1 ? 'segment' : 'segments' }} ·
+      {{ sms.remaining }} left in this segment ·
+      {{ sms.encoding === 'GSM-7' ? 'Standard (GSM-7)' : 'Unicode (UCS-2)' }}
+    </p>
+    <p v-if="sms.nonGsmChars.length" id="composer-encoding" class="form-text text-warning-emphasis">
+      Unicode characters ({{ sms.nonGsmChars.join(' ') }}) reduce each segment to 70 characters.
+    </p>
     <p v-if="error" role="alert" class="text-danger">{{ error }}</p>
     <button type="submit" class="btn btn-primary">Send</button>
   </form>

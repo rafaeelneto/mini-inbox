@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "api:spec": "curl -sSf --create-dirs http://localhost:5071/api-docs/v1.json -o openapi/v1.json",
     "api:types": "openapi-typescript openapi/v1.json -o src/api/schema.d.ts",
-    "api": "npm run api:spec && npm run api:types"
+    "api": "npm run api:spec && npm run api:types",
+    "test": "vitest",
+    "test:run": "vitest run"
   },
   "dependencies": {
     "@microsoft/signalr": "^11.0.0",
@@ -26,6 +28,7 @@
     "openapi-typescript": "^7.13.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   },
   "overrides": {
