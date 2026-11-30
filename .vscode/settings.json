@@ -1,0 +1,12 @@
+{
+  "[csharp]": {
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+    "editor.formatOnSave": true,
+    "editor.formatOnPaste": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "dotnet.formatting.organizeImportsOnFormat": true,
+  "omnisharp.enableEditorConfigSupport": true
+}
