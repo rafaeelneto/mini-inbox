@@ -46,6 +46,7 @@ export function useInbox(initial: MessageDto[], sender = 'Admissions') {
       if (isNew && m.direction === 'Inbound') announcement.value = `New message from ${m.from}: ${m.body}`
     },
     onConnected: resync,
+    onStartFailed: () => void getList().catch(() => {}),
   })
 
   async function post(clientMessageId: string, body: string) {

@@ -23,6 +23,11 @@ export const http = axios.create({
   xsrfHeaderName: 'X-XSRF-TOKEN',
 })
 
+export function redirectToLogin() {
+  const returnUrl = encodeURIComponent(location.pathname + location.search)
+  location.assign(`/Account/Login?returnUrl=${returnUrl}`)
+}
+
 // Every failure becomes one error type the UI understands
 http.interceptors.response.use(
   (response) => response,
@@ -30,8 +35,13 @@ http.interceptors.response.use(
     if (!axios.isAxiosError(error)) return Promise.reject(error)
 
     const status = error.response?.status
+
+    if (status === 401) redirectToLogin();
+    
     const problem = error.response?.data
     const message =
+      status === 403 ? 
+      'You don\u2019t have permission to do that.' :
       error.code === 'ECONNABORTED' ? 'The server took too long to respond.'
       : !error.response ? 'Network error. Check your connection.'
       : problemMessage(problem, `Request failed (${status}).`)

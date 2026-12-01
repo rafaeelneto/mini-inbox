@@ -6,7 +6,8 @@ export type HubStatus = 'connecting' | 'connected' | 'reconnecting' | 'disconnec
 
 export function useMessageHub(handlers: {
   onMessage: (message: MessageDto) => void
-  onConnected?: () => void
+  onConnected?: () => void,
+  onStartFailed?: () => void
 }) {
   const status = ref<HubStatus>('connecting')
   let stopped = false
@@ -38,6 +39,7 @@ export function useMessageHub(handlers: {
       handlers.onConnected?.()
     } catch {
       status.value = 'disconnected'
+      handlers.onStartFailed?.()
       setTimeout(() => void startWithRetry(attempt + 1), Math.min(30_000, 1_000 * 2 ** attempt))
     }
   }

@@ -8,7 +8,14 @@ export default defineConfig({
     baseURL: 'http://localhost:5071',
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+  { name: 'setup', testMatch: /auth\.setup\.ts/ },
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+    dependencies: ['setup'],
+  },
+],
   webServer: {
     command: 'dotnet run --project .. --launch-profile http',
     url: 'http://localhost:5071/Inbox',

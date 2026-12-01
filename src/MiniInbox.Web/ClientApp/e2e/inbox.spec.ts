@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+const signedOut = { cookies: [], origins: [] }
+
 const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 
 async function openInbox(page: Page) {
@@ -55,4 +57,30 @@ test('has no detectable WCAG 2.2 AA violations', async ({ page }) => {
 
   expect(results.violations.map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.map((n) => n.target) })))
     .toEqual([])
+})
+
+test('API returns 401, not a redirect, without a session', async ({ playwright }) => {
+  const anonymous = await playwright.request.newContext({ storageState: signedOut })
+  const response = await anonymous.get('/api/messages', { maxRedirects: 0 })
+  expect(response.status()).toBe(401)
+  await anonymous.dispose()
+})
+
+test('rejects a send without the antiforgery header', async ({ page }) => {
+  await page.goto('/Inbox')
+  // page.request has the auth cookie but doesn't add X-XSRF-TOKEN the way axios does
+  const response = await page.request.post('/api/messages', {
+    data: { clientMessageId: crypto.randomUUID(), body: 'forged' },
+  })
+  expect(response.status()).toBe(400)
+})
+
+test('sign-in page has no detectable WCAG 2.2 AA violations', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: signedOut })
+  const page = await context.newPage()
+  await page.goto('/Account/Login')
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(results.violations.map((v) => v.id)).toEqual([])
+  await context.close()
 })
