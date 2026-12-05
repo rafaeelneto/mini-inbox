@@ -2,6 +2,7 @@
 // Newer code should prefer the generated types in ./schema.d.ts; this module stands in
 // for the older axios-based client that a real codebase would still carry around.
 import axios from 'axios'
+import { getEventBus } from '@/core/EventBus'
 
 export class ApiError extends Error {
   readonly status: number | undefined
@@ -24,11 +25,6 @@ export const http = axios.create({
   xsrfHeaderName: 'X-XSRF-TOKEN',
 })
 
-// main.ts registers the handler, so this module doesn't import the router (no import cycle)
-let unauthorizedHandler: () => void = () => {}
-export function onUnauthorized(handler: () => void) {
-  unauthorizedHandler = handler
-}
 
 // Every failure becomes one error type the UI understands
 http.interceptors.response.use(
@@ -39,7 +35,8 @@ http.interceptors.response.use(
     const status = error.response?.status
 
     // A 401 from /auth/login is just "wrong password", not an expired session
-    if (status === 401 && !error.config?.url?.endsWith('/auth/login')) unauthorizedHandler()
+    if (status === 401 && !error.config?.url?.endsWith('/auth/login'))
+      getEventBus().emit('auth:logout', { reason: 'expired' })
 
     const problem = error.response?.data
     const message =

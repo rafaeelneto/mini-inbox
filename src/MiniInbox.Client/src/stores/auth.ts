@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useEventBus } from '@/composables/useEventBus'
 import { AuthService, type UserDto } from '../services/auth'
 
 const api = AuthService()
@@ -29,13 +30,16 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     await api.logout()
-    clear()
+    bus.emit('auth:logout', { reason: 'signed-out' })
   }
 
   function clear() {
     user.value = null
     validatedAt = 0
   }
+
+  const bus = useEventBus()
+  bus.on('auth:logout', clear)
 
   return { user, load, login, logout, clear }
 })

@@ -726,6 +726,21 @@ export interface components {
             /** Format: uuid */
             clientMessageId?: null | string;
         };
+        PresenceChangedDto: {
+            /** Format: int32 */
+            conversationId: number;
+            user: {
+                /** Format: int32 */
+                id: number;
+                displayName: string;
+            };
+            isOnline: boolean;
+        };
+        PresenceUserDto: {
+            /** Format: int32 */
+            id: number;
+            displayName: string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -749,6 +764,15 @@ export interface components {
         };
         SimulateInboundRequest: {
             body: string;
+        };
+        TypingDto: {
+            /** Format: int32 */
+            conversationId: number;
+            user: {
+                /** Format: int32 */
+                id: number;
+                displayName: string;
+            };
         };
         UserDto: {
             /** Format: int32 */

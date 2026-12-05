@@ -1037,6 +1037,55 @@
           }
         }
       },
+      "PresenceChangedDto": {
+        "required": [
+          "conversationId",
+          "user",
+          "isOnline"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "user": {
+            "required": [
+              "id",
+              "displayName"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            }
+          },
+          "isOnline": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PresenceUserDto": {
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -1143,6 +1192,35 @@
             "maxLength": 1600,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "TypingDto": {
+        "required": [
+          "conversationId",
+          "user"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "user": {
+            "required": [
+              "id",
+              "displayName"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            }
           }
         }
       },

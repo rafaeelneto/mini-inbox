@@ -81,7 +81,7 @@ builder.Services.AddSingleton<IChatNotifier, ChatNotifier>();
 // Unhandled exceptions become RFC 7807 JSON (what UseExceptionHandler() writes in production)
 builder.Services.AddProblemDetails();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer<HubContractsTransformer>());
 
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

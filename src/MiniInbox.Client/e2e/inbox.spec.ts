@@ -144,3 +144,24 @@ test('files under a _ folder are not routes', async ({ page }) => {
   await page.goto('/inbox/_components/InboxThread')
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
 })
+
+test('signing out lands on sign-in without a return URL', async ({ page }) => {
+  await openInbox(page)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+
+  // reason 'signed-out': the user chose to leave, so there's nothing to come back to
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goto('/inbox')
+  await expect(page).toHaveURL(/\/login\?returnUrl=(\/|%2F)inbox$/)
+})
+
+test('a session that expires on the page sends the user to sign-in and back', async ({ page, context }) => {
+  await openInbox(page)
+  await context.clearCookies()          // the server no longer knows us: the next API call is a 401
+
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill(unique('After expiry'))
+  await page.getByRole('button', { name: 'Send' }).click()
+
+  // reason 'expired': emitted by the axios interceptor, redirected by main.ts
+  await expect(page).toHaveURL(/\/login\?returnUrl=(\/|%2F)inbox$/)
+})
