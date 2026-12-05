@@ -1,0 +1,35 @@
+/* Entry stylesheet: tokens first (unlayered), then Tailwind's layers. */
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-surface-0 text-content-0 antialiased;
+  }
+
+  /* One visible focus indicator for everything keyboard-focusable (WCAG 2.4.7 / 2.4.11).
+     Components may refine it, never remove it. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-600 ring-offset-2;
+  }
+
+  /* Headings focused by the router (tabindex="-1") are a navigation landmark for
+     screen readers, not an interactive control: no ring. */
+  [tabindex='-1']:focus {
+    @apply outline-none ring-0 ring-offset-0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

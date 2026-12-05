@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The document never scrolls: html, body and #app are exactly the viewport (dvh/dvw follow
+     mobile browser bars). Layouts decide which region scrolls; see docs/routing.md#scrolling. -->
+<html lang="en" class="h-dvh w-dvw overflow-hidden">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Inbox</title>
+    <script>
+      // Apply the saved/system color scheme before first paint (see src/composables/useColorScheme.ts).
+      ;(function () {
+        var p = localStorage.getItem('color-scheme')
+        var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark-mode')
+      })()
+    </script>
+  </head>
+  <body class="h-dvh w-dvw overflow-hidden">
+    <div id="app" class="h-dvh w-dvw overflow-hidden"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
