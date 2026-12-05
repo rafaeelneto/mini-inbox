@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MiniInbox.Api.Hubs;
 using MiniInbox.Api.Infrastructure;
 using MiniInbox.Api.Models;
 using MiniInbox.Api.Services;
@@ -11,7 +12,7 @@ namespace MiniInbox.Api.Controllers;
 [Route("api/conversations")]
 [Authorize]
 [AutoValidateAntiforgeryToken]
-public sealed class ConversationsController(IChatService chat) : ControllerBase
+public sealed class ConversationsController(IChatService chat, IChatNotifier notifier) : ControllerBase
 {
     private int UserId => User.GetUserId();
 
@@ -44,7 +45,11 @@ public sealed class ConversationsController(IChatService chat) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Leave(int id, CancellationToken ct)
-        => await chat.LeaveAsync(UserId, id, ct) ? NoContent() : NotFound();
+    {
+        if (!await chat.LeaveAsync(UserId, id, ct)) return NotFound();
+        await notifier.UserLeftAsync(UserId, id, ct);
+        return NoContent();
+    }
 
     /// <summary>Latest messages, or with afterId only the ones after it (catch-up after a reconnect).</summary>
     [HttpGet("{id:int}/messages")]
@@ -64,10 +69,15 @@ public sealed class ConversationsController(IChatService chat) : ControllerBase
     public async Task<ActionResult<ChatMessageDto>> Send(int id, SendChatMessageRequest request, CancellationToken ct)
     {
         var result = await chat.SendAsync(UserId, id, request.ClientMessageId!.Value, request.Body, ct);
+
+        // Broadcast only when the message is new: a replayed request must not notify twice.
+        // Saved FIRST, pushed second: anyone who misses the push still finds it via ?afterId=.
+        if (result is { Error: ChatError.None, Value.Created: true })
+            await notifier.MessageCreatedAsync(result.Value.Message, CancellationToken.None);
+
         return ToAction(result, r => r.Created
             ? StatusCode(StatusCodes.Status201Created, r.Message)
             : Ok(r.Message));
-        // Step 2c: after a Created send, broadcast to the conversation's SignalR group.
     }
 
     // Rooms are listed openly, so their existence is no secret: 403 (not 404) for non-members is honest.

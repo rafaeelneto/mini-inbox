@@ -75,6 +75,9 @@ builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();   // t
 
 builder.Services.AddScoped<IChatService, ChatService>();
 
+builder.Services.AddSingleton<ConnectionRegistry>();
+builder.Services.AddSingleton<IChatNotifier, ChatNotifier>();
+
 // Unhandled exceptions become RFC 7807 JSON (what UseExceptionHandler() writes in production)
 builder.Services.AddProblemDetails();
 
@@ -123,6 +126,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<InboxHub>("/hubs/inbox");
+app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
 
 // Unknown /api or /hubs URLs must be a real 404, not the SPA's index.html.
 app.Map("/api/{**rest}", () => Results.NotFound());
