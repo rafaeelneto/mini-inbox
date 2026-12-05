@@ -71,7 +71,6 @@ builder.Services.AddAuthorization();
 builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();   // the old SMS inbox (replaced in step 4)
 
 builder.Services.AddScoped<IChatService, ChatService>();
 
@@ -125,7 +124,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<InboxHub>("/hubs/inbox");
 app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
 
 // Unknown /api or /hubs URLs must be a real 404, not the SPA's index.html.
