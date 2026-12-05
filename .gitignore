@@ -482,9 +482,7 @@ $RECYCLE.BIN/
 *.swp
 
 # Vite build output (generated into wwwroot)
-src/MiniInbox.Web/wwwroot/build/
-src/MiniInbox.Web/wwwroot/.vite/
-src/MiniInbox.Web/wwwroot/vite-manifest.json
+src/MiniInbox.Api/wwwroot/
 
 # dotnet publish output
 /publish/

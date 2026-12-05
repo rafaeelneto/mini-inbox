@@ -1,5 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/MiniInbox.Web/MiniInbox.Web.csproj" />
+    <Project Path="src/MiniInbox.Api/MiniInbox.Api.csproj" />
   </Folder>
 </Solution>
