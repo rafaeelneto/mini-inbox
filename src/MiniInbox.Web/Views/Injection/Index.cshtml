@@ -1,0 +1,15 @@
+@{ var contactName = "{{ _openBlock.constructor('alert(\"XSS\")')() }}"; } 
+
+<div id="contacts">
+  <input v-model="filter" aria-label="Filter contacts">
+  <ul>
+    <li v-for="c in contacts" :key="c.id">{{ c.name }} – {{ c.phone }}</li>
+  </ul>
+  <button @@click="reload">Reload</button>
+  <p>{{ 1+1 }}</p>
+  <p>@contactName</p>
+</div>
+
+@section Scripts {
+    <script type="module" vite-src="~/src/injection.ts"></script>
+}
