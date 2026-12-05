@@ -33,3 +33,11 @@ public sealed class SendChatMessageRequest
     [Required, StringLength(2000)]
     public string Body { get; init; } = "";
 }
+
+
+public sealed record PresenceUserDto(int Id, string DisplayName);
+
+/// <summary>Sent only on transitions: first connection of a user in a room (online) or last one gone (offline).</summary>
+public sealed record PresenceChangedDto(int ConversationId, PresenceUserDto User, bool IsOnline);
+
+public sealed record TypingDto(int ConversationId, PresenceUserDto User);

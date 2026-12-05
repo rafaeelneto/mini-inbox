@@ -17,11 +17,16 @@ public sealed class ChatNotifier(IHubContext<ChatHub, IChatClient> hub, Connecti
     public async Task UserLeftAsync(int userId, int conversationId, CancellationToken ct = default)
     {
         var group = ChatGroups.Conversation(conversationId);
+        var name = connections.DisplayNameOf(userId);   // read before removing: null if they have no connections
+        var wentOffline = false;
         foreach (var connectionId in connections.ConnectionsIn(userId, conversationId))
         {
             await hub.Groups.RemoveFromGroupAsync(connectionId, group, ct);
-            connections.Left(connectionId, conversationId);
+            wentOffline |= connections.Left(connectionId, conversationId);
         }
+        if (wentOffline && name is not null)
+            await hub.Clients.Group(group).PresenceChanged(
+                new PresenceChangedDto(conversationId, new PresenceUserDto(userId, name), IsOnline: false));
         await hub.Clients.User(userId.ToString()).RemovedFromConversation(conversationId);  // all their tabs
     }
 }
