@@ -489,3 +489,5 @@ src/MiniInbox.Api/wwwroot/
 
 # Node
 node_modules/
+# SQLite database (recreated from migrations + seed)
+src/MiniInbox.Api/App_Data/

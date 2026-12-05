@@ -343,7 +343,7 @@ export interface components {
             type?: null | string;
             title?: null | string;
             /** Format: int32 */
-            status?: null | number | string;
+            status?: null | number;
             detail?: null | string;
             instance?: null | string;
         };
@@ -359,6 +359,8 @@ export interface components {
             body: string;
         };
         UserDto: {
+            /** Format: int32 */
+            id: number;
             email: string;
             displayName: string;
         };
@@ -366,7 +368,7 @@ export interface components {
             type?: null | string;
             title?: null | string;
             /** Format: int32 */
-            status?: null | number | string;
+            status?: null | number;
             detail?: null | string;
             instance?: null | string;
             errors?: {

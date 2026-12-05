@@ -11,6 +11,6 @@ public sealed class LoginRequest
     public string Password { get; init; } = "";
 }
 
-public sealed record UserDto(string Email, string DisplayName);
+public sealed record UserDto(int Id, string Email, string DisplayName);
 
 public sealed record SessionDto(UserDto? User);

@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
+using MiniInbox.Api.Data;
 using MiniInbox.Api.Infrastructure;
 using MiniInbox.Api.Models;
 
@@ -14,8 +14,13 @@ namespace MiniInbox.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(IOptions<DemoUserOptions> demoUser, IAntiforgery antiforgery) : ControllerBase
+public sealed class AuthController(AppDbContext db, IPasswordHasher<User> hasher, IAntiforgery antiforgery) : ControllerBase
 {
+    // Hash of a random string. When the email is unknown we still verify against it, so a wrong
+    // email takes as long as a wrong password and response time can't reveal which emails exist.
+    private static readonly string DummyHash =
+        new PasswordHasher<User>().HashPassword(null!, Guid.NewGuid().ToString());
+
     // The SPA calls this on boot: tells it who is signed in and plants the XSRF-TOKEN cookie.
     [HttpGet("session"), AllowAnonymous]
     public ActionResult<SessionDto> Session()
@@ -30,16 +35,22 @@ public sealed class AuthController(IOptions<DemoUserOptions> demoUser, IAntiforg
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> Login(LoginRequest request)
     {
-        var user = demoUser.Value;
-        var emailOk = string.Equals(request.Email, user.Email, StringComparison.OrdinalIgnoreCase);
-        var passwordOk = CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(request.Password), Encoding.UTF8.GetBytes(user.Password));
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Email == request.Email);  // NOCASE collation
+        var result = hasher.VerifyHashedPassword(user!, user?.PasswordHash ?? DummyHash, request.Password);
 
-        if (!emailOk || !passwordOk)
+        if (user is null || result == PasswordVerificationResult.Failed)
             return Problem(title: "Email or password is incorrect.", statusCode: StatusCodes.Status401Unauthorized);
 
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)   // hash format/iterations upgraded
+        {
+            user.PasswordHash = hasher.HashPassword(user, request.Password);
+            await db.SaveChangesAsync();
+        }
+
+        // NameIdentifier = the database id. SignalR uses this claim as Context.UserIdentifier,
+        // which is what Clients.User(id) targets later.
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, user.Email), new Claim(ClaimTypes.Name, user.DisplayName),
+            [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Name, user.DisplayName),
              new Claim(ClaimTypes.Email, user.Email)],
             CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -64,8 +75,7 @@ public sealed class AuthController(IOptions<DemoUserOptions> demoUser, IAntiforg
     }
 
     private static UserDto? ToUser(ClaimsPrincipal p) =>
-        p.Identity?.IsAuthenticated == true
-            ? new UserDto(p.FindFirstValue(ClaimTypes.Email) ?? p.FindFirstValue(ClaimTypes.NameIdentifier)!,
-                          p.Identity.Name ?? "")
+        p.Identity?.IsAuthenticated == true && int.TryParse(p.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+            ? new UserDto(id, p.FindFirstValue(ClaimTypes.Email) ?? "", p.Identity.Name ?? "")
             : null;
 }

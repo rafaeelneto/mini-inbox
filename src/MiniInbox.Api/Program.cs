@@ -1,23 +1,56 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using MiniInbox.Api.Data;
 using MiniInbox.Api.Hubs;
 using MiniInbox.Api.Infrastructure;
 using MiniInbox.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Web JSON defaults accept "42" for a number (AllowReadingFromString), and OpenAPI then documents
+// every int as `number | string`. Strict gives honest `number` types in the generated TS client.
 builder.Services.AddControllersWithViews()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        o.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    });
 
+// The OpenAPI generator reads these "HTTP" JSON options, MVC reads the ones above; keep both in sync
 builder.Services.ConfigureHttpJsonOptions(o =>
-    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 
-builder.Services.Configure<DemoUserOptions>(builder.Configuration.GetSection(DemoUserOptions.Section));
+builder.Services.Configure<DemoUsersOptions>(builder.Configuration.GetSection(DemoUsersOptions.Section));
+
+// ---------- Database: EF Core + SQLite ----------
+// A relative "Data Source" would resolve against the CURRENT directory, which differs between
+// `dotnet run`, `dotnet run --project ..` (Playwright) and tests. Pin it to the project folder.
+var sqlite = new SqliteConnectionStringBuilder(builder.Configuration.GetConnectionString("App"));
+if (!Path.IsPathRooted(sqlite.DataSource) && sqlite.DataSource != ":memory:")
+{
+    sqlite.DataSource = Path.Combine(builder.Environment.ContentRootPath, sqlite.DataSource);
+    Directory.CreateDirectory(Path.GetDirectoryName(sqlite.DataSource)!);
+}
+
+// AddDbContext registers AppDbContext as SCOPED: one instance per HTTP request (or per hub call).
+// `sp` is the app's provider for the current scope, so the seeder can resolve options and the hasher.
+builder.Services.AddDbContext<AppDbContext>((sp, o) => o
+    .UseSqlite(sqlite.ConnectionString)
+    .UseAsyncSeeding((db, _, ct) => Seed.RunAsync(db, sp, ct)));
+
+// PBKDF2 with a per-user salt; stateless, so one shared instance is fine (singleton)
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
-        o.Cookie.Name = "MiniInbox.Auth";
+        o.Cookie.Name = "MiniInbox.Session";   // renamed: old cookies carried the email as the user id
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
         o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
@@ -49,6 +82,13 @@ builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+// Apply pending migrations (and seed) at startup. Fine for a demo and for SQLite;
+// in production you'd run a migration bundle or SQL script in the deploy pipeline instead.
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
 
 // ---------- Middleware pipeline
 
