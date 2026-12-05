@@ -71,7 +71,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();
+builder.Services.AddSingleton<IMessageService, InMemoryMessageService>();   // the old SMS inbox (replaced in step 4)
+
+builder.Services.AddScoped<IChatService, ChatService>();
 
 // Unhandled exceptions become RFC 7807 JSON (what UseExceptionHandler() writes in production)
 builder.Services.AddProblemDetails();
