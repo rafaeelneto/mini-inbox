@@ -5,8 +5,6 @@ import PhX from '~icons/ph/x';
 import { UiAlert, UiButton } from '@/components/lib';
 import { useGlobalError } from '@/core/errorHandler';
 
-// Picks the layout named by the route's meta.layout (a file in src/layouts),
-// falling back to the signed-in shell. See docs/routing.md.
 const layouts = Object.fromEntries(
   Object.entries(import.meta.glob<{ default: Component }>('./layouts/*.vue', { eager: true })).map(([path, mod]) => [
     path.slice('./layouts/'.length, -'.vue'.length),
