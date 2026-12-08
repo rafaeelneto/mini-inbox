@@ -24,7 +24,7 @@ component must meet. Read it before creating or changing a component.
 | Kind | Location | Example |
 | --- | --- | --- |
 | **Base component**: generic, no app or domain knowledge, reusable anywhere | `src/components/lib/Ui<Name>.vue`, exported from `src/components/lib/index.ts` | `UiButton`, `UiFormField` |
-| **Page component**: used by one page (or one page's children) | `src/pages/<page>/_components/<Name>.vue` | `pages/inbox/_components/InboxThread.vue` |
+| **Page component**: used by one page (or one page's children) | `src/pages/<page>/_components/<Name>.vue` | `pages/chat/_components/MessageList.vue` |
 | **Layout piece**: shared by layouts | `src/layouts/_components/` | `SkipLink.vue` |
 
 Rules:
@@ -127,7 +127,7 @@ the native element. Always set `autocomplete` on personal-data inputs (WCAG 1.3.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `variant` | `primary \| secondary \| ghost \| danger \| link` | `primary` | One `primary` per view. |
+| `variant` | `primary \| secondary \| ghost \| danger \| link \| nav` | `primary` | One `primary` per view. `nav` is for navigation lists with `to`: ghost at rest; on `aria-current="page"` an accent bar on the start edge, a tint and bold text. |
 | `size` | `sm \| md` | `md` | Both meet the 24×24px target size (WCAG 2.5.8). |
 | `type` | `button \| submit \| reset` | `button` | `button` by default so it never submits a form by accident. |
 | `loading` | `boolean` | | Disables, sets `aria-busy`, shows a spinner; the label stays. |
@@ -135,6 +135,7 @@ the native element. Always set `autocomplete` on personal-data inputs (WCAG 1.3.
 | `icon` | `Component` | | A Phosphor icon (`~icons/ph/...`), decorative. |
 | `iconPosition` | `start \| end` | `start` | |
 | `to` | `RouteLocationRaw` | | Renders a `RouterLink` styled as a button: navigation, not an action. |
+| `block` | `boolean` | | Full width, content aligned to the start: list rows, sidebar navigation. |
 
 ```vue
 <UiButton type="submit" :loading="busy">Sign in</UiButton>
@@ -143,6 +144,15 @@ the native element. Always set `autocomplete` on personal-data inputs (WCAG 1.3.
   Retry<span class="sr-only"> sending this message</span>
 </UiButton>
 ```
+
+- **Navigation lists** use `variant="nav"` with `to` and `block`. The current
+  item is styled from `aria-current="page"` (which `RouterLink` sets on the exact
+  match), never from a separate "active" class, so the highlight and what a
+  screen reader announces always agree. It keeps the global focus ring.
+
+  ```vue
+  <UiButton :to="{ name: 'chat-room', params: { id } }" variant="nav" block>{{ name }}</UiButton>
+  ```
 
 - An **icon-only button needs `aria-label`** (a dev-mode warning reminds you).
 - If several buttons share a visible label ("Retry", "Delete"), add hidden
@@ -220,8 +230,12 @@ part of the list: check the rest by hand with the keyboard and a screen reader.
   "Saved". The element may stay in the DOM and change its text.
 - **`aria-live="polite"` region**: for things that happen without user action
   (an inbound message). It must **exist before** its text changes, so keep it
-  always rendered and update its content. Keep **one** per page: the inbox
-  thread owns it, and the e2e tests assert there is exactly one.
+  always rendered and update its content. Keep **one** per page: on the chat
+  pages `pages/chat.vue` owns it (so it survives switching rooms), and the e2e
+  tests assert there is exactly one. Announce messages from **other people**
+  only, one at a time live, and a single summary for a catch-up backlog
+  ("3 new messages while you were away"). Presence and typing are visible but
+  not announced: people coming and going would be constant chatter.
 - Don't announce what the user just did and can already see (e.g. their own
   sent message).
 

@@ -34,7 +34,7 @@ This matters most for **background vs. content**: text, icons and field borders
 must stay distinguishable from whatever they sit on (WCAG 1.4.3 text contrast
 ≥ 4.5:1, 1.4.11 non-text contrast ≥ 3:1). With raw colors every new screen has
 to re-prove that, and dark mode doubles the work. With tokens, following the
-[pairing rules](#pairing-rules) is enough, and the axe scans in `e2e/inbox.spec.ts`
+[pairing rules](#pairing-rules) is enough, and the axe scans in `e2e/chat.spec.ts`
 check both modes.
 
 ## Where the tokens live
@@ -42,7 +42,7 @@ check both modes.
 | File | Role |
 | --- | --- |
 | `src/styles/tokens.css` | The values: CSS variables `--color-<scale>-<step>` as RGB channels, in `:root` (light) and `.dark-mode` (dark). Single source of truth. |
-| `tailwind.config.ts` | Maps each variable to a utility (`bg-surface-0`, `text-error-700`…) as `rgb(var(--color-x) / <alpha-value>)`, so opacity modifiers like `bg-primary-600/10` work. **Replaces** Tailwind's palette: `gray`, `white`, `blue`… do not exist. |
+| `tailwind.config.ts` | Maps each variable to a utility (`bg-surface-0`, `text-error-700`…) as `rgb(var(--color-x) / <alpha-value>)`, so opacity modifiers like `bg-primary-600/10` work. Exception: `ringOffsetColor.DEFAULT` is plain `rgb(var(--color-surface-0))`, because Tailwind copies that default into its base reset without filling in `<alpha-value>`, and the invalid color would hide every focus ring. **Replaces** Tailwind's palette: `gray`, `white`, `blue`… do not exist. |
 | `src/styles/main.css` | Imports the tokens, Tailwind's layers, and the base styles (page colors, focus ring, reduced motion). |
 
 ## The scales

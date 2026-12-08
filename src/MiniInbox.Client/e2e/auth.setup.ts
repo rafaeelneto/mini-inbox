@@ -12,6 +12,6 @@ setup('sign in as the demo user', async ({ page }) => {
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 
-  await expect(page).toHaveURL(/\/inbox$/)
+  await expect(page).toHaveURL(/\/chat$/)
   await page.context().storageState({ path: authFile })
 })

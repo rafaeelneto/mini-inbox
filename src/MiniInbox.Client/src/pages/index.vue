@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({ redirect: '/inbox' })
+definePage({ redirect: { name: 'chat' } })
 </script>
 
 <template>

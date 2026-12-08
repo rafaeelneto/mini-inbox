@@ -31,6 +31,7 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    host: true,
     port: 5173,
     strictPort: true,
     // Same-origin in development: the browser only ever talks to :5173, so the auth cookie,

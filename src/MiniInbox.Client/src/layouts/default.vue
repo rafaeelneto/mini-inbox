@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PhMoon from '~icons/ph/moon'
 import PhSignOut from '~icons/ph/sign-out'
 import PhSun from '~icons/ph/sun'
@@ -11,6 +11,7 @@ import SkipLink from './_components/SkipLink.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const { isDark, toggle } = useColorScheme()
 
 async function signOut() {
@@ -39,8 +40,10 @@ async function signOut() {
         </div>
       </nav>
     </header>
-    
-    <main id="main" class="min-h-0 flex-1 overflow-y-auto">
+    <main v-if="route.meta.fill" id="main" class="flex min-h-0 flex-1 flex-col">
+      <slot />
+    </main>
+    <main v-else id="main" class="min-h-0 flex-1 overflow-y-auto">
       <div class="px-4 py-6">
         <slot />
       </div>

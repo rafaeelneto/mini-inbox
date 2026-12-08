@@ -3,18 +3,9 @@
 // for the older axios-based client that a real codebase would still carry around.
 import axios from 'axios'
 import { getEventBus } from '@/core/EventBus'
+import { ApiError, defaultApiMessage } from '@/utils/apiError'
 
-export class ApiError extends Error {
-  readonly status: number | undefined
-  readonly problem: unknown   // the raw ProblemDetails body, for field errors
-
-  constructor(status: number | undefined, message: string, problem?: unknown) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.problem = problem
-  }
-}
+export { ApiError }
 
 // Relative baseURL: the SPA and the API share an origin (Vite proxy in dev, same server in prod)
 export const http = axios.create({
@@ -25,12 +16,12 @@ export const http = axios.create({
   xsrfHeaderName: 'X-XSRF-TOKEN',
 })
 
-
 // Every failure becomes one error type the UI understands
 http.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    if (!axios.isAxiosError(error)) return Promise.reject(error)
+    // A cancelled request is the caller's own doing, not a failure to explain: pass it through
+    if (!axios.isAxiosError(error) || axios.isCancel(error)) return Promise.reject(error)
 
     const status = error.response?.status
 
@@ -39,24 +30,7 @@ http.interceptors.response.use(
       getEventBus().emit('auth:logout', { reason: 'expired' })
 
     const problem = error.response?.data
-    const message =
-      status === 403 ? 
-      'You don\u2019t have permission to do that.' :
-      error.code === 'ECONNABORTED' ? 'The server took too long to respond.'
-      : !error.response ? 'Network error. Check your connection.'
-      : problemMessage(problem, `Request failed (${status}).`)
-
-    return Promise.reject(new ApiError(status, message, problem))
+    const timedOut = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
+    return Promise.reject(new ApiError(status, defaultApiMessage(status, problem, timedOut), problem, { timedOut }))
   },
 )
-
-function problemMessage(err: unknown, fallback: string): string {
-  if (err && typeof err === 'object') {
-    if ('errors' in err && err.errors && typeof err.errors === 'object') {
-      const first = Object.values(err.errors as Record<string, string[]>)[0]?.[0]
-      if (first) return first
-    }
-    if ('title' in err && typeof err.title === 'string') return err.title
-  }
-  return fallback
-}

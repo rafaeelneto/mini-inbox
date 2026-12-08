@@ -75,7 +75,8 @@ most often broken:
   single `aria-live="polite"` region. [Live regions](docs/components.md#live-regions-alert-status-aria-live)
 - Styled lists get `role="list"`; screen-reader-only text uses `sr-only`.
 - Don't break what the e2e suite relies on: route names, `returnUrl`,
-  `data-hub-status`, the single polite live region, the textarea → Send tab order.
+  `data-hub-status`, `data-room-status`, the single polite live region, the
+  textarea → Send tab order.
 
 ## Icons
 

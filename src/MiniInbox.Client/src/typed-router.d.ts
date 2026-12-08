@@ -45,11 +45,26 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
-    'inbox': RouteRecordInfo<
-      'inbox',
-      '/inbox',
+    '/chat': RouteRecordInfo<
+      '/chat',
+      '/chat',
       Record<never, never>,
       Record<never, never>,
+      | 'chat'
+      | 'chat-room'
+    >,
+    'chat': RouteRecordInfo<
+      'chat',
+      '/chat',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    'chat-room': RouteRecordInfo<
+      'chat-room',
+      '/chat/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
       | never
     >,
     'login': RouteRecordInfo<
@@ -88,13 +103,31 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | 'path'
     }
-    'src/pages/inbox/index.vue': {
+    'src/pages/chat.vue': {
       routes:
-        | 'inbox'
+        | '/chat'
+        | 'chat'
+        | 'chat-room'
+      views:
+        | 'default'
+      pathParamNames:
+        | never
+    }
+    'src/pages/chat/index.vue': {
+      routes:
+        | 'chat'
       views:
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/chat/[id].vue': {
+      routes:
+        | 'chat-room'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/pages/login.vue': {
       routes:

@@ -25,8 +25,9 @@ export default {
       info: scale('info', ACCENT_STEPS),
     },
     extend: {
+      aria: { current: 'current="page"' },
       ringColor: { DEFAULT: 'rgb(var(--color-primary-600) / <alpha-value>)' },
-      ringOffsetColor: { DEFAULT: 'rgb(var(--color-surface-0) / <alpha-value>)' },
+      ringOffsetColor: { DEFAULT: 'rgb(var(--color-surface-0))' },
     },
   },
   plugins: [],

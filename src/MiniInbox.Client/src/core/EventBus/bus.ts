@@ -159,11 +159,11 @@ export class EventBus {
     }
   }
 
-  private notifyListeners(method: keyof BusListener, ...args: any[]): void {
+  private notifyListeners(method: keyof BusListener, ...args: unknown[]): void {
     this.listeners.forEach(listener => {
       const callback = listener[method];
       if (callback) {
-        (callback as (...a: any[]) => any).apply(listener, args);
+        (callback as (...a: unknown[]) => unknown).apply(listener, args);
       }
     });
   }

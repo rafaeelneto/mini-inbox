@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ApiError } from '@/api/client'
 import { UiAlert, UiButton, UiFormField, UiInput } from '@/components/lib'
 import { useAuthStore } from '@/stores/auth'
+import { apiErrorMessage } from '@/utils/apiError'
 
 definePage({
   name: 'login',
@@ -23,7 +23,7 @@ const busy = ref(false)
 // "//evil.com" is protocol-relative, so a single leading slash is not enough.
 function safeReturnUrl() {
   const r = route.query.returnUrl
-  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\') ? r : '/inbox'
+  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\') ? r : { name: 'chat' as const }
 }
 
 async function submit() {
@@ -33,7 +33,7 @@ async function submit() {
     await auth.login(email.value, password.value)
     await router.replace(safeReturnUrl())
   } catch (e) {
-    error.value = e instanceof ApiError ? e.message : 'Could not sign in.'
+    error.value = apiErrorMessage(e, 'Could not sign in.')
   } finally {
     busy.value = false
   }

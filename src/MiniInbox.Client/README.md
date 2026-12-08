@@ -1,8 +1,9 @@
 # MiniInbox.Client
 
 **Purpose.** This is the README of the MiniInbox web client: a Vue 3 single-page
-app for a two-way SMS inbox (send messages, receive them in real time over
-SignalR). It explains how to run, test and build the client, how the source is
+app for multi-user chat rooms (create, join and leave rooms; send messages that
+everyone in the room receives in real time over SignalR, with presence, typing
+indicators and catch-up after a reconnect). It explains how to run, test and build the client, how the source is
 organized, and where the detailed engineering guidelines live. The API is in
 `../MiniInbox.Api`.
 
@@ -60,12 +61,15 @@ demo user configured in the API (`DemoUser` section; password in user secrets).
 src/
   api/              axios client, generated OpenAPI types
   components/lib/   base component library (Ui*): accessible, generic
-  composables/      shared composables (useInbox, useMessageHub, useColorScheme)
+  composables/      shared composables (useChatHub, useEventBus, useColorScheme)
+  core/EventBus/    typed app-wide event bus (auth:logout, chat:incoming, chat:removed)
   layouts/          default.vue (signed-in shell), auth.vue (public screens)
   pages/            file-based routes; _-prefixed files/folders are not routes
-    inbox/
-      index.vue
-      _components/  components used only by this page
+    chat.vue        parent of /chat*: sidebar, connection status, the live region, the hub
+    chat/
+      index.vue     /chat (empty state)
+      [id].vue      /chat/:id (a room)
+      _components/  components used only by these pages
   router/           router instance, auth guard, focus management
   services/         API calls per resource
   stores/           Pinia stores
@@ -91,10 +95,13 @@ Every document in this project starts with a **Purpose** paragraph and a
 
 ## Testing
 
-- **Unit** (`src/**/*.test.ts`): pure logic such as SMS segment counting.
+- **Unit** (`src/**/*.test.ts`): pure logic and stores: SMS segment counting,
+  message dedupe and catch-up, the presence snapshot race, typing expiry, the event bus.
 - **End-to-end** (`e2e/`): the real browser against the real API. A setup
   project signs in once (`E2E_PASSWORD`, optional `E2E_EMAIL`) and reuses the
   session.
-- **Accessibility**: axe scans for WCAG 2.2 AA on `/login` and `/inbox`, in
+- **Two users**: separate browser contexts (two people, two WebSockets) check
+  messages, presence, typing, announcements, and catch-up after a dropped socket.
+- **Accessibility**: axe scans for WCAG 2.2 AA on `/login` and a chat room, in
   light **and** dark mode, plus keyboard-only and live-region tests. A UI
   change is not done until these pass.

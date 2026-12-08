@@ -5,7 +5,7 @@ import PhSpinnerGap from '~icons/ph/spinner-gap'
 import UiIcon from './UiIcon.vue'
 
 const props = withDefaults(defineProps<{
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'nav'
   size?: 'sm' | 'md'
   /** Defaults to "button" so a button inside a form never submits by accident. */
   type?: 'button' | 'submit' | 'reset'
@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<{
   iconPosition?: 'start' | 'end'
   /** Renders a RouterLink styled as a button (navigation, not an action). */
   to?: RouteLocationRaw
+  /** Full width, content aligned to the start (list rows, sidebar navigation). */
+  block?: boolean
 }>(), { variant: 'primary', size: 'md', type: 'button', iconPosition: 'start' })
 
 const slots = useSlots()
@@ -36,6 +38,10 @@ const variants = {
   ghost: 'text-content-100 hover:bg-surface-100',
   danger: 'bg-error-600 text-surface-0 hover:bg-error-700',
   link: 'text-primary-700 underline underline-offset-2 hover:text-primary-800',
+  // Navigation item: ghost at rest; the current page (aria-current="page", set by RouterLink on the
+  // exact match) gets a solid accent bar, a tint (50 + text 800 is a pairing recipe) and bold text.
+  // The bar is a border, transparent at rest so nothing shifts; not a ring, which belongs to focus.
+  nav: 'border-l-4 border-transparent text-content-100 hover:bg-surface-100 aria-current:border-primary-600 aria-current:bg-primary-50 aria-current:font-semibold aria-current:text-primary-800',
 } as const
 
 // min-h-8 (32px) keeps every target above the WCAG 2.5.8 minimum of 24×24px.
@@ -45,7 +51,8 @@ const sizes = {
 } as const
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors',
+  'inline-flex items-center gap-2 rounded-md font-medium transition-colors',
+  props.block ? 'w-full justify-start text-left' : 'justify-center',
   'disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait',
   variants[props.variant],
   props.variant === 'link' ? 'p-0' : isIconOnly.value ? sizes[props.size].icon : sizes[props.size].text,

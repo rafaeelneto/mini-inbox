@@ -8,6 +8,7 @@ declare module 'vue-router' {
     title?: string
     public?: boolean
     layout?: 'default' | 'auth'
+    fill?: boolean
   }
 }
 
@@ -23,7 +24,7 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.load()
   if (!to.meta.public && !auth.user) return { name: 'login', query: { returnUrl: to.fullPath } }
-  if (to.name === 'login' && auth.user) return { name: 'inbox' }
+  if (to.name === 'login' && auth.user) return { name: 'chat' }
 })
 
 router.afterEach(async (to) => {
