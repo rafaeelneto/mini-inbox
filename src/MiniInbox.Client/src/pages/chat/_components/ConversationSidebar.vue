@@ -1,67 +1,66 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import PhPlus from '~icons/ph/plus'
-import { UiAlert, UiButton, UiFormField, UiInput } from '@/components/lib'
-import { useConversationsStore } from '@/stores/conversations'
-import { apiErrorMessage } from '@/utils/apiError'
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import PhPlus from '~icons/ph/plus';
+import { UiAlert, UiButton, UiFormField, UiInput } from '@/components/lib';
+import { useConversationsStore } from '@/stores/conversations';
+import { apiErrorMessage } from '@/utils/apiError';
 
-const conversations = useConversationsStore()
-const router = useRouter()
+const conversations = useConversationsStore();
+const router = useRouter();
 
-const loadError = ref<string | null>(null)
-const newName = ref('')
-const createError = ref<string | undefined>()
-const creating = ref(false)
-const joining = ref<number | null>(null)
-const joinError = ref<string | null>(null)
+const loadError = ref<string | null>(null);
+const newName = ref('');
+const createError = ref<string | undefined>();
+const creating = ref(false);
+const joining = ref<number | null>(null);
+const joinError = ref<string | null>(null);
 
 onMounted(async () => {
   try {
-    await conversations.load()
+    await conversations.load();
   } catch (e) {
-    loadError.value = apiErrorMessage(e, 'Could not load conversations.')
+    loadError.value = apiErrorMessage(e, 'Could not load conversations.');
   }
-})
+});
 
 async function create() {
-  const name = newName.value.trim()
+  const name = newName.value.trim();
   if (!name) {
-    createError.value = 'Enter a name for the conversation.'
-    return
+    createError.value = 'Enter a name for the conversation.';
+    return;
   }
-  creating.value = true
-  createError.value = undefined
+  creating.value = true;
+  createError.value = undefined;
   try {
-    const c = await conversations.create(name)
-    newName.value = ''
-    await router.push({ name: 'chat-room', params: { id: c.id } })
+    const c = await conversations.create(name);
+    newName.value = '';
+    await router.push({ name: 'chat-room', params: { id: c.id } });
   } catch (e) {
-    createError.value = apiErrorMessage(e, 'Could not create the conversation.')
+    createError.value = apiErrorMessage(e, 'Could not create the conversation.');
   } finally {
-    creating.value = false
+    creating.value = false;
   }
 }
 
 async function join(id: number) {
-  joining.value = id
-  joinError.value = null
+  joining.value = id;
+  joinError.value = null;
   try {
-    await conversations.join(id)
-    await router.push({ name: 'chat-room', params: { id } })
+    await conversations.join(id);
+    await router.push({ name: 'chat-room', params: { id } });
   } catch (e) {
-    joinError.value = apiErrorMessage(e, 'Could not join the conversation.', { 404: 'This conversation no longer exists.' })
+    joinError.value = apiErrorMessage(e, 'Could not join the conversation.', {
+      404: 'This conversation no longer exists.',
+    });
   } finally {
-    joining.value = null
+    joining.value = null;
   }
 }
 </script>
 
 <template>
-  <aside
-    aria-label="Conversations"
-    class="flex flex-col gap-6 overflow-y-auto bg-surface-50 px-4 py-4"
-  >
+  <aside aria-label="Conversations" class="flex flex-col gap-6 overflow-y-auto bg-surface-50 px-4 py-4">
     <UiAlert v-if="loadError" tone="error">{{ loadError }}</UiAlert>
 
     <nav aria-labelledby="my-conversations">

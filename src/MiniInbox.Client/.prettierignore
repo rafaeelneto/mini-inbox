@@ -1,0 +1,11 @@
+dist
+coverage
+playwright-report
+test-results
+package-lock.json
+openapi
+src/api/schema.d.ts
+src/typed-router.d.ts
+
+# Docs hand-align code samples and comments; Prettier would break them
+*.md

@@ -1,4 +1,4 @@
-import { getEventBus, type EventBus } from '@/core/EventBus'
+import { getEventBus, type EventBus } from '@/core/EventBus';
 
 /**
  * The app's EventBus. `on` and `once` return an unsubscribe function, and the caller is
@@ -6,5 +6,5 @@ import { getEventBus, type EventBus } from '@/core/EventBus'
  * automatically. Pinia stores keep their listeners for the app's lifetime, so they don't.
  */
 export function useEventBus(): EventBus {
-  return getEventBus()
+  return getEventBus();
 }

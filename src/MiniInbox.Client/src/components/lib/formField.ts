@@ -1,4 +1,4 @@
-import { inject, type InjectionKey, type Ref } from 'vue'
+import { inject, type InjectionKey, type Ref } from 'vue';
 
 /**
  * What UiFormField gives the control inside it. UiInput/UiTextarea read it so the
@@ -6,17 +6,17 @@ import { inject, type InjectionKey, type Ref } from 'vue'
  * Custom controls can use it too: `const field = useFormField()`.
  */
 export interface FormFieldContext {
-  id: Ref<string>
-  describedBy: Ref<string | undefined>
-  invalid: Ref<boolean>
-  required: Ref<boolean>
+  id: Ref<string>;
+  describedBy: Ref<string | undefined>;
+  invalid: Ref<boolean>;
+  required: Ref<boolean>;
 }
 
-export const formFieldKey: InjectionKey<FormFieldContext> = Symbol('UiFormField')
+export const formFieldKey: InjectionKey<FormFieldContext> = Symbol('UiFormField');
 
 /** The surrounding UiFormField's context, or null when the control stands alone. */
 export function useFormField() {
-  return inject(formFieldKey, null)
+  return inject(formFieldKey, null);
 }
 
 /** Shared look for text controls. Border uses content-400: ≥3:1 non-text contrast in both modes. */
@@ -25,4 +25,4 @@ export const fieldControlClass = [
   'placeholder:text-content-400',
   'aria-[invalid=true]:border-error-700',
   'disabled:cursor-not-allowed disabled:bg-surface-100 disabled:text-content-400',
-].join(' ')
+].join(' ');

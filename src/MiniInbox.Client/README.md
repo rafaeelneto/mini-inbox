@@ -51,6 +51,8 @@ demo user configured in the API (`DemoUser` section; password in user secrets).
 | `npm run build` | Type-check (`vue-tsc`) and build to `dist/`. |
 | `npm run preview` | Serve the production build. |
 | `npm run test` / `test:run` | Vitest, watch / once. |
+| `npm run lint` / `lint:check` | ESLint (Vue + TypeScript rules), fixing / reporting only. |
+| `npm run format` / `format:check` | Prettier, writing / checking. Markdown is excluded: docs hand-align their code samples. |
 | `npm run e2e` | Playwright against the API and dev server (starts them if needed). Needs `E2E_PASSWORD`. |
 | `npm run e2e:report` | Open the last Playwright report. |
 | `npm run api` | Download the OpenAPI spec from the running API and regenerate `src/api/schema.d.ts`. |

@@ -1,12 +1,12 @@
 /// <reference types="vitest/config" />
 
-import { fileURLToPath, URL } from 'node:url'
-import vue from '@vitejs/plugin-vue'
-import Icons from 'unplugin-icons/vite'
-import { defineConfig } from 'vite'
-import VueRouter from 'vue-router/vite'
+import { fileURLToPath, URL } from 'node:url';
+import vue from '@vitejs/plugin-vue';
+import Icons from 'unplugin-icons/vite';
+import { defineConfig } from 'vite';
+import VueRouter from 'vue-router/vite';
 
-const api = 'http://localhost:5071'
+const api = 'http://localhost:5071';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -44,4 +44,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
   },
-})
+});

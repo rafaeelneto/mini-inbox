@@ -13,6 +13,7 @@ working around it.
 - [Components](#components)
 - [Routing and pages](#routing-and-pages)
 - [Accessibility](#accessibility)
+- [Errors](#errors)
 - [Icons](#icons)
 - [Documentation](#documentation)
 - [Done means](#done-means)
@@ -78,6 +79,14 @@ most often broken:
   `data-hub-status`, `data-room-status`, the single polite live region, the
   textarea → Send tab order.
 
+## Errors
+
+- Show API and hub failures with `apiErrorMessage(e, fallback, { status: message })` from
+  `src/utils/apiError.ts`; never read `e.message` by hand. It prefers the server's own
+  ProblemDetails text and hides framework defaults ("Not Found") behind a readable sentence.
+- Catch errors the user can act on next to the action. Anything uncaught reaches the global
+  handler (`src/core/errorHandler.ts`), which logs it and shows a dismissible alert.
+
 ## Icons
 
 Phosphor only (`import PhX from '~icons/ph/x'`), rendered through `UiIcon` or a
@@ -93,6 +102,7 @@ Phosphor only (`import PhX from '~icons/ph/x'`), rendered through `UiIcon` or a
 ## Done means
 
 - `npm run build` (type-check + build) and `npm run test:run` pass.
+- `npm run lint:check` has no errors and `npm run format:check` passes.
 - `npm run e2e` passes, including the axe scans in both color schemes. UI
   changes add or extend a test.
 - Checked by keyboard: reachable, operable, visible focus, logical order.

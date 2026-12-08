@@ -2,7 +2,7 @@
 definePage({
   name: 'chat',
   meta: { title: 'Conversations' },
-})
+});
 </script>
 
 <template>

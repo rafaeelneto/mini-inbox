@@ -1,40 +1,42 @@
 <script setup lang="ts">
-import { computed, provide, useId, useSlots } from 'vue'
-import { formFieldKey } from './formField'
+import { computed, provide, useId, useSlots } from 'vue';
+import { formFieldKey } from './formField';
 
 // Label + control + hint + error, with the ARIA wiring done once, here.
 // The control in the default slot (UiInput, UiTextarea, or anything using
 // useFormField()) receives id, aria-describedby, aria-invalid and required.
 const props = defineProps<{
-  label: string
+  label: string;
   /** Helper text under the control. Use the #hint slot for rich or live content. */
-  hint?: string
+  hint?: string;
   /** Validation message. Shown under the control, announced, and marks it invalid. */
-  error?: string
+  error?: string;
   /** Marks the control required (native `required`) and shows a visual asterisk. */
-  required?: boolean
+  required?: boolean;
   /** Control id. Defaults to a generated one; set it only when something else needs to target it. */
-  id?: string
+  id?: string;
   /** Extra ids to add to aria-describedby (elements outside this field). */
-  describedby?: string
-}>()
+  describedby?: string;
+}>();
 
-const slots = useSlots()
-const generatedId = useId()
-const id = computed(() => props.id ?? generatedId)
-const hintId = computed(() => `${id.value}-hint`)
-const errorId = computed(() => `${id.value}-error`)
-const hasHint = computed(() => !!props.hint || !!slots.hint)
-const hasError = computed(() => !!props.error || !!slots.error)
+const slots = useSlots();
+const generatedId = useId();
+const id = computed(() => props.id ?? generatedId);
+const hintId = computed(() => `${id.value}-hint`);
+const errorId = computed(() => `${id.value}-error`);
+const hasHint = computed(() => !!props.hint || !!slots.hint);
+const hasError = computed(() => !!props.error || !!slots.error);
 
 provide(formFieldKey, {
   id,
-  describedBy: computed(() =>
-    [props.describedby, hasHint.value && hintId.value, hasError.value && errorId.value].filter(Boolean).join(' ') || undefined,
+  describedBy: computed(
+    () =>
+      [props.describedby, hasHint.value && hintId.value, hasError.value && errorId.value].filter(Boolean).join(' ') ||
+      undefined,
   ),
   invalid: hasError,
   required: computed(() => props.required),
-})
+});
 </script>
 
 <template>

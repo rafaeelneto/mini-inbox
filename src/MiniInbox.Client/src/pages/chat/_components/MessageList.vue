@@ -1,31 +1,31 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
-import { UiButton } from '@/components/lib'
-import type { ChatItem } from '@/stores/messages'
+import { nextTick, onMounted, ref, watch } from 'vue';
+import { UiButton } from '@/components/lib';
+import type { ChatItem } from '@/stores/messages';
 
-const props = defineProps<{ items: ChatItem[]; myId: number | undefined; loading?: boolean }>()
-const emit = defineEmits<{ retry: [clientMessageId: string] }>()
+const props = defineProps<{ items: ChatItem[]; myId: number | undefined; loading?: boolean }>();
+const emit = defineEmits<{ retry: [clientMessageId: string] }>();
 
-const scroller = ref<HTMLElement>()
-const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
+const scroller = ref<HTMLElement>();
+const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 
 function nearBottom() {
-  const el = scroller.value
-  return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 80
+  const el = scroller.value;
+  return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 80;
 }
 async function toBottom() {
-  await nextTick()
-  scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+  await nextTick();
+  scroller.value?.scrollTo({ top: scroller.value.scrollHeight });
 }
 
 watch(
   () => props.items.length,
   async (_, before) => {
-    const last = props.items[props.items.length - 1]
-    if (before === 0 || nearBottom() || last?.senderId === props.myId) await toBottom()
+    const last = props.items[props.items.length - 1];
+    if (before === 0 || nearBottom() || last?.senderId === props.myId) await toBottom();
   },
-)
-onMounted(toBottom)
+);
+onMounted(toBottom);
 </script>
 
 <template>

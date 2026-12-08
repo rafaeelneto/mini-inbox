@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue'
-import { fieldControlClass, useFormField } from './formField'
+import { computed, useAttrs } from 'vue';
+import { fieldControlClass, useFormField } from './formField';
 
 // Native <textarea> with v-model. Same wiring as UiInput.
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
-const model = defineModel<string>({ default: '' })
-const props = withDefaults(defineProps<{ invalid?: boolean; rows?: number }>(), { rows: 3 })
+const model = defineModel<string>({ default: '' });
+const props = withDefaults(defineProps<{ invalid?: boolean; rows?: number }>(), { rows: 3 });
 
-const attrs = useAttrs()
-const field = useFormField()
-const describedBy = computed(() =>
-  [attrs['aria-describedby'], field?.describedBy.value].filter(Boolean).join(' ') || undefined,
-)
-const invalid = computed(() => props.invalid || !!field?.invalid.value)
+const attrs = useAttrs();
+const field = useFormField();
+const describedBy = computed(
+  () => [attrs['aria-describedby'], field?.describedBy.value].filter(Boolean).join(' ') || undefined,
+);
+const invalid = computed(() => props.invalid || !!field?.invalid.value);
 </script>
 
 <template>

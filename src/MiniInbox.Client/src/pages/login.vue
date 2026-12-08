@@ -1,41 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { UiAlert, UiButton, UiFormField, UiInput } from '@/components/lib'
-import { useAuthStore } from '@/stores/auth'
-import { apiErrorMessage } from '@/utils/apiError'
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { UiAlert, UiButton, UiFormField, UiInput } from '@/components/lib';
+import { useAuthStore } from '@/stores/auth';
+import { apiErrorMessage } from '@/utils/apiError';
 
 definePage({
   name: 'login',
   meta: { title: 'Sign in', public: true, layout: 'auth' },
-})
+});
 
-const auth = useAuthStore()
-const route = useRoute()
-const router = useRouter()
+const auth = useAuthStore();
+const route = useRoute();
+const router = useRouter();
 
-const email = ref('')
-const password = ref('')
-const error = ref<string | null>(null)
-const busy = ref(false)
+const email = ref('');
+const password = ref('');
+const error = ref<string | null>(null);
+const busy = ref(false);
 
 // Same idea as Url.IsLocalUrl on the server: only follow returnUrl inside this app.
 // "//evil.com" is protocol-relative, so a single leading slash is not enough.
 function safeReturnUrl() {
-  const r = route.query.returnUrl
-  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\') ? r : { name: 'chat' as const }
+  const r = route.query.returnUrl;
+  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\')
+    ? r
+    : { name: 'chat' as const };
 }
 
 async function submit() {
-  busy.value = true
-  error.value = null
+  busy.value = true;
+  error.value = null;
   try {
-    await auth.login(email.value, password.value)
-    await router.replace(safeReturnUrl())
+    await auth.login(email.value, password.value);
+    await router.replace(safeReturnUrl());
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Could not sign in.')
+    error.value = apiErrorMessage(e, 'Could not sign in.');
   } finally {
-    busy.value = false
+    busy.value = false;
   }
 }
 </script>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import SkipLink from './_components/SkipLink.vue'
-
+import SkipLink from './_components/SkipLink.vue';
 </script>
 
 <template>

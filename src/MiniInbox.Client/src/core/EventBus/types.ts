@@ -8,10 +8,9 @@ export const EventStatus = {
 } as const;
 
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus];
+export type EventCallback<T = any> = (payload: T) => unknown;
 
-export type EventCallback<T = any> = (payload: T) => Promise<any> | any;
-
-export interface Event<T = any> {
+export interface Event<T = unknown> {
   id: string;
   name: string;
   payload: T;

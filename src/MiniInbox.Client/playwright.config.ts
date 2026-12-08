@@ -1,11 +1,11 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:5173',   // the SPA origin; Vite proxies /api and /hubs to :5071
+    baseURL: 'http://localhost:5173', // the SPA origin; Vite proxies /api and /hubs to :5071
     trace: 'on-first-retry',
   },
   projects: [
@@ -29,4 +29,4 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
   ],
-})
+});

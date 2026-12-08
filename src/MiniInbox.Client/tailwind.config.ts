@@ -1,10 +1,10 @@
-import type { Config } from 'tailwindcss'
+import type { Config } from 'tailwindcss';
 
-const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
-const ACCENT_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const ACCENT_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 const scale = (name: string, steps: number[]) =>
-  Object.fromEntries(steps.map((s) => [s, `rgb(var(--color-${name}-${s}) / <alpha-value>)`]))
+  Object.fromEntries(steps.map((s) => [s, `rgb(var(--color-${name}-${s}) / <alpha-value>)`]));
 
 export default {
   content: ['./index.html', './src/**/*.{vue,ts}'],
@@ -31,4 +31,4 @@ export default {
     },
   },
   plugins: [],
-} satisfies Config
+} satisfies Config;
